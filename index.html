@@ -1,1079 +1,195 @@
----
-layout: null
----
-
-{% assign entries = site.entries | sort: "date" | reverse %}
-
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: 'de' }}">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  >
-
-  <title>{{ site.title | default: "Marius Michel" }}</title>
-
-  <meta
-    name="description"
-    content="{{ site.description | default: 'Persönliche Notizen von Marius Michel.' }}"
-  >
-
-  <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
-
- <style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marius Michel</title>
+  <meta name="description" content="Medical student and research assistant at TU Dresden. Previously politics in Lüneburg, paramedic training and a voluntary social year.">
+  <meta name="theme-color" content="#2B47FF">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/j.woff2" as="font" type="font/woff2" crossorigin>
+<style>
   :root {
-    --white: #ffffff;
-    --black: #111111;
-    --text: #242424;
-    --grey: #777777;
-    --orange: #eb5a2a;
-
-    --page-width: 1080px;
-    --header-height: 72px;
-    --footer-height: 52px;
-
-    --unit: 0.5rem;
+    --accent: #2B47FF;
+    --background: #ffffff;
+    --foreground: #000000;
+    --foreground-secondary: #5c5c5c;
+    --selection-background: #95a3ff;
+    --selection-foreground: #000000;
+    --page: 34rem;
   }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Basis
-  |--------------------------------------------------------------------------
-  */
-
+  @font-face {
+    font-family: "J";
+    src: url("/fonts/j.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
   * {
     box-sizing: border-box;
   }
-
   html {
-    scroll-behavior: smooth;
+    background: var(--background);
   }
-
   body {
-    min-height: 100vh;
     margin: 0;
-    padding-top: var(--header-height);
-    padding-bottom: var(--footer-height);
-
-    background: var(--white);
-    color: var(--black);
-
+    background: var(--background);
+    color: var(--foreground);
     font-family:
-      "Avenir Next",
+      "J",
       "Helvetica Neue",
       Helvetica,
       Arial,
       sans-serif;
-
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
   }
-
   a {
     color: inherit;
-    text-decoration: none;
   }
-
-  label {
-    cursor: pointer;
-  }
-
   ::selection {
-    background: var(--orange);
-    color: var(--black);
+    background: var(--selection-background);
+    color: var(--selection-foreground);
   }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Unsichtbare Auswahlfelder
-  |--------------------------------------------------------------------------
-  */
-
-  .state {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Kopfzeile
-  |--------------------------------------------------------------------------
-  */
-
-  .site-header {
-    position: fixed;
-    z-index: 1000;
-    top: 0;
-    right: 0;
-    left: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
-    min-height: var(--header-height);
-
-    padding:
-      calc(var(--unit) * 2)
-      max(1.5rem, calc((100vw - var(--page-width)) / 2));
-
-    background: var(--white);
-  }
-
-  .site-name {
-    display: inline-flex;
-    align-items: center;
-    gap: calc(var(--unit) * 1.5);
-
-    color: var(--black);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
-  .site-name::before {
-    width: 0.6rem;
-    height: 0.6rem;
-    flex: 0 0 auto;
-
-    background: var(--orange);
-    content: "";
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Sprung zum Artikel
-  |--------------------------------------------------------------------------
-  */
-
-  .current-entry-link {
-    position: absolute;
-    right: max(
-      1.5rem,
-      calc((100vw - var(--page-width)) / 2)
-    );
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-height: 2rem;
-    padding: 0.45rem 0.65rem;
-
-    background: var(--orange);
-    color: var(--black);
-
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Hauptlayout
-  |--------------------------------------------------------------------------
-  */
-
-  .blog {
-    display: grid;
-    grid-template-columns:
-      48px
-      220px
-      minmax(0, 1fr);
-
-    align-items: start;
-    gap: clamp(2rem, 4vw, 3.5rem);
-
-    width: min(calc(100% - 3rem), var(--page-width));
-
-    min-height: calc(
-      100vh - var(--header-height) - var(--footer-height)
-    );
-
-    min-height: calc(
-      100dvh - var(--header-height) - var(--footer-height)
-    );
-
+  .page {
+    width: min(calc(100% - 2.5rem), var(--page));
     margin: 0 auto;
-    padding-top: clamp(4rem, 8vh, 5.5rem);
-    padding-bottom: 5rem;
+    padding: clamp(3rem, 10vh, 5.5rem) 0 4rem;
   }
-
-  .stage-column,
-  .entries-column,
-  .article-column {
-    min-width: 0;
-  }
-
   /*
   |--------------------------------------------------------------------------
-  | Etappennavigation
+  | Begrüßung – nur wenig größer als der Text, wie in der Vorlage
   |--------------------------------------------------------------------------
   */
-
-  .stage {
-    display: none;
-    position: sticky;
-    top: calc(var(--header-height) + 4rem);
-
-    grid-template-rows: repeat(3, max-content);
-    align-content: start;
-    align-items: center;
-    justify-items: center;
-    gap: 1rem;
-
-    min-height: 18rem;
-  }
-
-  .stage-title {
-    grid-row: 2;
-    grid-column: 1;
-
-    max-height: 14rem;
-    margin: 0;
-
-    color: var(--black);
-
-    font-size: 0.67rem;
+  .hero {
+    margin: 0 0 2.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1.45;
-    text-align: center;
-    text-transform: uppercase;
-
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
   }
-
-  .stage-period {
-    display: block;
-    margin-top: 0.75rem;
-
-    color: var(--grey);
+  /*
+  |--------------------------------------------------------------------------
+  | Gruppen: present / past / contact
+  |--------------------------------------------------------------------------
+  */
+  .label {
+    margin: 2.25rem 0 0.5rem;
+    color: var(--foreground-secondary);
     font-weight: 400;
-    letter-spacing: 0.12em;
   }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Pfeile
-  |--------------------------------------------------------------------------
-  */
-
-  .stage-arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 2rem;
-    height: 2rem;
-
-    background: transparent;
-    color: var(--grey);
-
-    font-size: 0 !important;
-    line-height: 1;
-    user-select: none;
+  .label:first-of-type {
+    margin-top: 0;
   }
-
-  .stage-arrow-newer {
-    grid-row: 1;
-    grid-column: 1;
-  }
-
-  .stage-arrow-older {
-    grid-row: 3;
-    grid-column: 1;
-  }
-
-  .stage-arrow-newer::before {
-    font-size: 1rem;
-    content: "↑";
-  }
-
-  .stage-arrow-older::before {
-    font-size: 1rem;
-    content: "↓";
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Artikelauswahl
-  |--------------------------------------------------------------------------
-  */
-
-  .entries {
-    display: none;
-  }
-
-  .entry-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-
+  .rows {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-
-  .entry-link {
-    display: block;
-    min-height: 3.5rem;
-    margin-inline: -0.5rem;
-    padding: 0.55rem 0.5rem;
+  .row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 1.5rem;
+    padding: 0.5rem 0;
   }
-
-  .entry-date {
-    display: block;
-    margin-bottom: 0.15rem;
-
-    color: var(--grey);
-
-    font-size: 0.64rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 400;
-    letter-spacing: 0.13em;
-    line-height: 1.4;
-  }
-
-  .entry-title {
-    display: block;
-
-    color: var(--black);
-
-    font-size: 0.9rem;
+  .row-name {
     font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
+    letter-spacing: -0.005em;
   }
-
+  .row-date {
+    margin-left: 0.5em;
+    color: var(--foreground-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .row-date::before {
+    margin-right: 0.5em;
+    color: var(--foreground-secondary);
+    content: "·";
+  }
   /*
   |--------------------------------------------------------------------------
-  | Artikel
+  | Kontakt
   |--------------------------------------------------------------------------
   */
-
-  .article-column {
-    scroll-margin-top: calc(var(--header-height) + 2rem);
-  }
-
-  .article {
-    display: none;
-    max-width: 640px;
-  }
-
-  .article-date {
-    display: block;
-    margin-bottom: 0.65rem;
-
-    color: var(--grey);
-
-    font-size: 0.64rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 400;
-    letter-spacing: 0.13em;
-    line-height: 1.4;
-  }
-
-  .article-title {
-    max-width: 18ch;
-    margin: 0 0 2rem;
-
-    color: var(--black);
-
-    font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+  .contact {
+    margin: 0;
+    padding: 0.5rem 0;
     font-weight: 700;
-    letter-spacing: -0.045em;
-    line-height: 1.02;
-    text-wrap: balance;
+    letter-spacing: -0.005em;
   }
-
-  .article-body {
-    max-width: 58ch;
-
-    color: var(--text);
-    font-size: 0.98rem;
-    line-height: 1.75;
-  }
-
-  .article-body > :first-child {
-    margin-top: 0;
-  }
-
-  .article-body p {
-    margin: 0 0 1.5rem;
-  }
-
-  .article-body h2 {
-    margin: 3rem 0 0.75rem;
-
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-
-  .article-body h3 {
-    margin: 2rem 0 0.75rem;
-
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .article-body ul,
-  .article-body ol {
-    margin: 0 0 1.5rem;
-    padding-left: 1.25rem;
-  }
-
-  .article-body li + li {
-    margin-top: 0.5rem;
-  }
-
-  .article-body blockquote {
-    margin: 2rem 0;
-    padding: 0.5rem 0 0.5rem 1rem;
-
-    color: var(--black);
-    border-left: 0.5rem solid var(--orange);
-  }
-
-  .article-body blockquote p:last-child {
-    margin-bottom: 0;
-  }
-
-  .article-body a {
-    color: var(--black);
-
-    text-decoration-color: var(--orange);
+  .contact a {
+    text-decoration-color: var(--accent);
     text-decoration-line: underline;
-    text-decoration-thickness: 0.16em;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
-
-  .article-body img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    margin: 3rem 0;
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Bauhaus-Trennelement in Markdown
-  |--------------------------------------------------------------------------
-  |
-  | Ein Markdown-Trenner "---" wird als orangefarbener Block dargestellt.
-  |
-  */
-
-  .article-body hr {
-    width: 2rem;
-    height: 0.5rem;
-    margin: 3rem 0;
-
-    background: var(--orange);
-    border: 0;
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Hover und Interaktion
-  |--------------------------------------------------------------------------
-  */
-
-  @media (hover: hover) {
-    .entry-link:hover,
-    .stage-arrow:hover {
-      background: var(--orange);
-      color: var(--black);
-    }
-
-    .entry-link:hover .entry-date,
-    .entry-link:hover .entry-title {
-      color: var(--black);
-    }
-
-    .current-entry-link:hover {
-      background: var(--black);
-      color: var(--white);
-    }
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Dynamische Auswahl
-  |--------------------------------------------------------------------------
-  */
-
-  {% for entry in entries %}
-    {% assign entry_key = entry.entry_id | append: "" | slugify %}
-    {% assign stage_key = entry.stage | append: "" | slugify %}
-
-    #view-{{ entry_key }}:checked
-      ~ main .stage-{{ stage_key }} {
-      display: grid;
-    }
-
-    #view-{{ entry_key }}:checked
-      ~ main .entries-{{ stage_key }} {
-      display: block;
-    }
-
-    #view-{{ entry_key }}:checked
-      ~ main .article-{{ entry_key }} {
-      display: block;
-    }
-
-    #view-{{ entry_key }}:checked
-      ~ main label[for="view-{{ entry_key }}"].entry-link {
-      background: var(--orange);
-      color: var(--black);
-    }
-
-    #view-{{ entry_key }}:checked
-      ~ main label[for="view-{{ entry_key }}"].entry-link
-      .entry-date,
-
-    #view-{{ entry_key }}:checked
-      ~ main label[for="view-{{ entry_key }}"].entry-link
-      .entry-title {
-      color: var(--black);
-    }
-
-    #view-{{ entry_key }}:focus-visible
-      ~ main label[for="view-{{ entry_key }}"].entry-link {
-      outline: 2px solid var(--black);
-      outline-offset: 3px;
-    }
-  {% endfor %}
-
-  /*
-  |--------------------------------------------------------------------------
-  | Leere Collection
-  |--------------------------------------------------------------------------
-  */
-
-  .empty-message {
-    grid-column: 1 / -1;
-    max-width: 36rem;
-    margin: 0 auto;
-    padding: 2rem;
-    text-align: center;
-  }
-
-  .empty-message h1 {
-    margin: 0 0 1rem;
-    font-size: 1.3rem;
-  }
-
-  .empty-message p {
-    margin: 0;
-    color: var(--grey);
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Fußzeile
-  |--------------------------------------------------------------------------
-  */
-
-  .site-footer {
-    position: fixed;
-    z-index: 1000;
-    right: 0;
-    bottom: 0;
-    left: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-
-    width: 100%;
-    min-height: var(--footer-height);
-    margin: 0;
-
-    padding:
-      0.65rem
-      max(1.5rem, calc((100vw - var(--page-width)) / 2));
-
-    background: var(--white);
-    color: #929292;
-
-    font-size: 0.63rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
-  }
-
-  .site-footer p {
-    margin: 0;
-  }
-
-  .site-footer a {
-    text-decoration-color: transparent;
-    text-decoration-line: underline;
-    text-underline-offset: 0.25em;
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Fokuszustände
-  |--------------------------------------------------------------------------
-  */
-
-  .site-name:focus-visible,
-  .current-entry-link:focus-visible,
-  .stage-arrow:focus-visible,
-  .entry-link:focus-visible,
-  .site-footer a:focus-visible {
-    outline: 2px solid var(--black);
+  a:focus-visible {
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Tablet
-  |--------------------------------------------------------------------------
-  */
-
-  @media (max-width: 850px) {
-    .blog {
-      grid-template-columns:
-        44px
-        185px
-        minmax(0, 1fr);
-
-      gap: 1.75rem;
-    }
-
-    .article-title {
-      font-size: 1.8rem;
+  @media (hover: hover) {
+    .contact a:hover {
+      text-decoration-color: var(--foreground);
     }
   }
-
   /*
   |--------------------------------------------------------------------------
-  | Smartphone
+  | Schmale Bildschirme
   |--------------------------------------------------------------------------
   */
-
-  @media (max-width: 650px) {
-    :root {
-      --header-height: 64px;
-      --footer-height: 76px;
-    }
-
-    .site-header {
-      min-height: var(--header-height);
-      padding: 0.75rem 1rem;
-    }
-
-    .site-name {
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-    }
-
-    .site-name::before {
-      width: 0.5rem;
-      height: 0.5rem;
-    }
-
-    .current-entry-link {
-      right: 1rem;
-
-      width: 2rem;
-      height: 2rem;
-      min-height: 0;
-      padding: 0;
-
-      font-size: 0;
-    }
-
-    .current-entry-link::after {
-      font-size: 0.9rem;
-      content: "↓";
-    }
-
-    .blog {
+  @media (max-width: 540px) {
+    .row {
       grid-template-columns: minmax(0, 1fr);
-      gap: 2.75rem;
-
-      width: min(calc(100% - 2rem), var(--page-width));
-      min-height: auto;
-      margin: 0 auto;
-
-      padding-top: 3rem;
-      padding-bottom: 4rem;
-    }
-
-    /*
-    | Links: ältere Etappe
-    | Rechts: neuere Etappe
-    */
-
-    .stage {
-      position: static;
-
-      grid-template-columns:
-        2rem
-        minmax(0, 1fr)
-        2rem;
-
-      grid-template-rows: auto;
-      align-items: center;
-      gap: 0.75rem;
-
-      min-height: auto;
-    }
-
-    .stage-title {
-      grid-row: 1;
-      grid-column: 2;
-
-      max-height: none;
-      margin: 0 0.5rem;
-
-      font-size: 0.68rem;
-      text-align: center;
-
-      writing-mode: initial;
-      transform: none;
-    }
-
-    .stage-period {
-      display: inline;
-      margin: 0 0 0 0.5rem;
-    }
-
-    .stage-arrow-older {
-      grid-row: 1;
-      grid-column: 1;
-    }
-
-    .stage-arrow-older::before {
-      font-size: 1rem;
-      content: "←";
-    }
-
-    .stage-arrow-newer {
-      grid-row: 1;
-      grid-column: 3;
-    }
-
-    .stage-arrow-newer::before {
-      font-size: 1rem;
-      content: "→";
-    }
-
-    .entry-list {
-      gap: 0.25rem;
-    }
-
-    .entry-link {
-      min-height: auto;
-      margin-inline: 0;
-      padding: 0.75rem;
-    }
-
-    .article-column {
-      scroll-margin-top: calc(var(--header-height) + 1rem);
-    }
-
-    .article {
-      max-width: none;
-    }
-
-    .article-title {
-      margin-bottom: 1.5rem;
-      font-size: 1.7rem;
-    }
-
-    .article-body {
-      max-width: none;
-      font-size: 1rem;
-    }
-
-    .site-footer {
-      align-items: flex-start;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.1rem;
-
-      min-height: var(--footer-height);
-      padding: 0.7rem 1rem;
-    }
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Kleine Bildschirme
-  |--------------------------------------------------------------------------
-  */
-
-  @media (max-width: 380px) {
-    .site-name {
-      max-width: 10rem;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .stage-period {
-      display: block;
-      margin: 0.25rem 0 0;
-    }
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Reduzierte Bewegung
-  |--------------------------------------------------------------------------
-  */
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
+      row-gap: 0.05rem;
+      column-gap: 0;
+      padding: 0.65rem 0;
     }
   }
 </style>
 </head>
-
 <body>
+  <main class="page">
+    <h1 class="hero">Hi, I&rsquo;m Marius.</h1>
 
-  <!--
-  ========================================================================
-  Ein Auswahlfeld pro Artikel
-  ========================================================================
-  Der erste vorhandene Artikel wird automatisch ausgewählt.
-  -->
+    <h2 class="label">present</h2>
+    <ul class="rows">
+      <li class="row">
+        <span class="row-name">Human medicine</span>
+        <span class="row-detail">TU Dresden<span class="row-date">2026 –</span></span>
+      </li>
+      <li class="row">
+        <span class="row-name">Research assistant</span>
+        <span class="row-detail">TU Dresden<span class="row-date">2026 –</span></span>
+      </li>
+    </ul>
 
-  {% for entry in entries %}
-    {% assign entry_key = entry.entry_id | append: "" | slugify %}
+    <h2 class="label">past</h2>
+    <ul class="rows">
+      <li class="row">
+        <span class="row-name">Paramedic training</span>
+        <span class="row-detail">DRK Hamburg<span class="row-date">2026</span></span>
+      </li>
+      <li class="row">
+        <span class="row-name">BA in Politics</span>
+        <span class="row-detail">Leuphana University Lüneburg<span class="row-date">2021–2026</span></span>
+      </li>
+      <li class="row">
+        <span class="row-name">AStA speaker</span>
+        <span class="row-detail">Leuphana University Lüneburg<span class="row-date">2023–24</span></span>
+      </li>
+      <li class="row">
+        <span class="row-name">Voluntary social year</span>
+        <span class="row-detail">Wetzlar and Frankfurt<span class="row-date">2020–21</span></span>
+      </li>
+    </ul>
 
-    <input
-      class="state"
-      type="radio"
-      name="view"
-      id="view-{{ entry_key }}"
-      {% if forloop.first %}checked{% endif %}
-    >
-  {% endfor %}
-
-
-  <header class="site-header">
-    <a class="site-name" href="{{ '/' | relative_url }}">
-      {{ site.title | default: "Marius Michel" }}
-    </a>
-  </header>
-
-
-  <main>
-    {% if entries.size == 0 %}
-
-      <section class="empty-message">
-        <h1>Keine Einträge gefunden</h1>
-
-        <p>
-          Jekyll hat keine Dateien aus dem Ordner
-          <code>_entries</code> erkannt. Prüfe die Collection
-          in der Datei <code>_config.yml</code>.
-        </p>
-      </section>
-
-    {% else %}
-
-      <div class="blog">
-
-        <!--
-        ==================================================================
-        Erste Spalte: Etappen
-        ==================================================================
-        -->
-
-        <aside class="stage-column" aria-label="Etappen">
-  {% assign stages = site.data.stages %}
-  {% assign stages_count = stages | size %}
-
-  {% for stage in stages %}
-    {% assign stage_key = stage.id | append: "" | slugify %}
-
-    {% assign previous_index = forloop.index0 | minus: 1 %}
-    {% assign next_index = forloop.index0 | plus: 1 %}
-
-    {% if forloop.first %}
-      {% assign previous_index = stages_count | minus: 1 %}
-    {% endif %}
-
-    {% if forloop.last %}
-      {% assign next_index = 0 %}
-    {% endif %}
-
-    {% assign previous_stage = stages[previous_index] %}
-    {% assign next_stage = stages[next_index] %}
-
-    {% assign previous_entry_key =
-      previous_stage.default_entry
-      | append: ""
-      | slugify
-    %}
-
-    {% assign next_entry_key =
-      next_stage.default_entry
-      | append: ""
-      | slugify
-    %}
-
-    <div class="stage stage-{{ stage_key }}">
-
-  <!-- Neuere Etappe -->
-  <label
-    class="stage-arrow stage-arrow-newer"
-    for="view-{{ previous_entry_key }}"
-    title="Neuere Etappe: {{ previous_stage.title }}"
-    aria-label="Neuere Etappe: {{ previous_stage.title }}"
-  ></label>
-
-  <div class="stage-title">
-    {{ stage.title | default: stage.id }}
-
-    {% if stage.period %}
-      <span class="stage-period">
-        ({{ stage.period }})
-      </span>
-    {% endif %}
-  </div>
-
-  <!-- Ältere Etappe -->
-  <label
-    class="stage-arrow stage-arrow-older"
-    for="view-{{ next_entry_key }}"
-    title="Ältere Etappe: {{ next_stage.title }}"
-    aria-label="Ältere Etappe: {{ next_stage.title }}"
-  ></label>
-
-</div>
-  {% endfor %}
-</aside>
-
-
-        <!--
-        ==================================================================
-        Zweite Spalte: Einträge
-        ==================================================================
-        -->
-
-        <section
-          class="entries-column"
-          aria-label="Einträge"
-        >
-          {% for stage in site.data.stages %}
-            {% assign stage_key = stage.id | append: "" | slugify %}
-            {% assign stage_id_string = stage.id | append: "" %}
-
-            <div class="entries entries-{{ stage_key }}">
-              <ol class="entry-list">
-
-                {% for entry in entries %}
-                  {% assign entry_stage_string = entry.stage | append: "" %}
-
-                  {% if entry_stage_string == stage_id_string %}
-                    {% assign entry_key = entry.entry_id | append: "" | slugify %}
-
-                    <li>
-                      <label
-                        class="entry-link"
-                        for="view-{{ entry_key }}"
-                      >
-                        <time
-                          class="entry-date"
-                          datetime="{{ entry.date | date: '%Y-%m-%d' }}"
-                        >
-                          {{ entry.date | date: "%d.%m.%Y" }}
-                        </time>
-
-                        <span class="entry-title">
-                          {{ entry.title }}
-                        </span>
-                      </label>
-                    </li>
-                  {% endif %}
-                {% endfor %}
-
-              </ol>
-            </div>
-          {% endfor %}
-        </section>
-
-
-        <!--
-        ==================================================================
-        Dritte Spalte: ausgewählter Artikel
-        ==================================================================
-        -->
-
-        <section
-          class="article-column"
-          aria-label="Ausgewählter Eintrag"
-        >
-          {% for entry in entries %}
-            {% assign entry_key = entry.entry_id | append: "" | slugify %}
-
-            <article class="article article-{{ entry_key }}">
-              <time
-                class="article-date"
-                datetime="{{ entry.date | date: '%Y-%m-%d' }}"
-              >
-                {{ entry.date | date: "%d.%m.%Y" }}
-              </time>
-
-              <h1 class="article-title">
-                {{ entry.title }}
-              </h1>
-
-              <div class="article-body">
-                {{ entry.content }}
-              </div>
-            </article>
-          {% endfor %}
-        </section>
-
-      </div>
-
-    {% endif %}
+    <h2 class="label">contact</h2>
+    <p class="contact">
+      <a href="mailto:kontakt@marius-michel.de">kontakt@marius-michel.de</a>
+    </p>
   </main>
-
-
-  <footer class="site-footer">
-    <p>
-      &copy; {{ site.time | date: "%Y" }}
-      Marius Michel
-    </p>
-
-    <p>
-      <a href="mailto:{{ site.email }}">
-        {{ site.email }}
-      </a>
-    </p>
-  </footer>
-
 </body>
 </html>
